@@ -33,6 +33,12 @@ public class DeliveryController : MonoBehaviour
     [SerializeField] private Button submitPinButton;
     [SerializeField] private Button[] medicationButtons;
 
+    [Header("Metrics & Timeout")]
+    [SerializeField] private MissionMetricsLogger metricsLogger;
+    [SerializeField] private float missionTimeoutSeconds = 120f;
+    [SerializeField] private KeyCode abortMissionKey = KeyCode.F9;
+    [SerializeField] private bool enableStuckAbort = false;
+
     private string selectedMedication = "";
     private Transform currentPharmacyTarget;
     private Transform currentConsultationTarget;
@@ -40,6 +46,7 @@ public class DeliveryController : MonoBehaviour
     private bool readyToStart;
     private bool returningViaWaypoint;
     private Coroutine sequenceCoroutine;
+    private float currentMissionStartTime = 0f;
 
     // Deja la UI inicial bloqueada hasta elegir medicamento
     private void Awake()
@@ -55,6 +62,7 @@ public class DeliveryController : MonoBehaviour
     {
         if (robotAgent != null) robotAgent.OnMissionTargetReached += HandleTargetReached;
         if (stateMachine != null) stateMachine.OnStateChanged += HandleStateChanged;
+        if (metricsLogger != null && robotAgent != null) robotAgent.OnObstacleCollision += metricsLogger.RegisterCollision;
     }
 
     // Limpia suscripciones al desactivar
@@ -62,12 +70,27 @@ public class DeliveryController : MonoBehaviour
     {
         if (robotAgent != null) robotAgent.OnMissionTargetReached -= HandleTargetReached;
         if (stateMachine != null) stateMachine.OnStateChanged -= HandleStateChanged;
+        if (metricsLogger != null) robotAgent.OnObstacleCollision -= metricsLogger.RegisterCollision;
     }
 
     // Marca el estado inicial en base
     private void Start()
     {
         SetMissionState(DeliveryStateMachine.RobotState.AtBase, "En base. Selecciona un medicamento.");
+    }
+
+    private void Update()
+    {
+        if (!enableStuckAbort || metricsLogger == null || !metricsLogger.IsMissionActive) return;
+
+        if (missionTimeoutSeconds > 0f && (Time.time - currentMissionStartTime) >= missionTimeoutSeconds)
+        {
+            AbortStuckMission("Timeout");
+        }
+        else if (Input.GetKeyDown(abortMissionKey))
+        {
+            AbortStuckMission("Abortada_atascado");
+        }
     }
 
     // Botones de medicamento
@@ -107,6 +130,9 @@ public class DeliveryController : MonoBehaviour
         currentConsultationTarget = goToFirst ? consultation1Target : consultation2Target;
         currentConsultationName = goToFirst ? "Consulta 1" : "Consulta 2";
         stateMachine?.PrepareConsultation(goToFirst ? consultation1Pin : consultation2Pin);
+
+        currentMissionStartTime = Time.time;
+        metricsLogger?.BeginMission(selectedMedication, currentConsultationName);
 
         SetMissionControls(medicationsEnabled: false, startEnabled: false, pinEnabled: false, clearPin: true);
         MoveAgentTo(currentPharmacyTarget.position);
@@ -232,8 +258,35 @@ public class DeliveryController : MonoBehaviour
     {
         robotAgent.SetMovementPaused(true);
         robotAgent.AlignToBaseForward();
+        metricsLogger?.CompleteMission(true, "Llegada a base");
         ResetMissionUi("Seleccione un medicamento...", true);
         SetMissionState(DeliveryStateMachine.RobotState.AtBase, statusDetail);
+    }
+
+    // Corta una misión atascada, devuelve el robot a base y registra el fallo
+    private void AbortStuckMission(string reason)
+    {
+        if (sequenceCoroutine != null)
+        {
+            StopCoroutine(sequenceCoroutine);
+            sequenceCoroutine = null;
+        }
+
+        returningViaWaypoint = false;
+        robotAgent.SetMovementPaused(true);
+
+        if (baseSpawnTransform != null && robotAgent != null)
+        {
+            robotAgent.transform.position = baseSpawnTransform.position;
+            robotAgent.AlignToBaseForward();
+        }
+
+        metricsLogger?.CompleteMission(false, reason);
+        ResetMissionUi("Misión fallida. Selecciona un medicamento...", true);
+        SetMissionState(
+            DeliveryStateMachine.RobotState.AtBase,
+            $"Misión registrada como fallida ({reason}). Robot devuelto a base."
+        );
     }
 
     // Reinicia selección y controles al estado base

@@ -34864,6 +34864,10 @@ MonoBehaviour:
   - {fileID: 1040848905}
   - {fileID: 984245037}
   - {fileID: 2025383824}
+  metricsLogger: {fileID: 2049515879}
+  missionTimeoutSeconds: 120
+  abortMissionKey: 290
+  enableStuckAbort: 1
 --- !u!114 &1135042438
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -56048,6 +56052,52 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &2049515878
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2049515880}
+  - component: {fileID: 2049515879}
+  m_Layer: 0
+  m_Name: MetricsLogger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2049515879
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2049515878}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 362b6195c68ce2749b9f4e60ad6a3d66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MissionMetricsLogger
+  fileName: evaluacion_misiones.csv
+  enableMetricsLogging: 1
+--- !u!4 &2049515880
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2049515878}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 26.10271, y: -0.99999, z: -0.05276}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2090754485
 GameObject:
   m_ObjectHideFlags: 0
@@ -57010,3 +57060,4 @@ SceneRoots:
   - {fileID: 1625775435}
   - {fileID: 1135042436}
   - {fileID: 2090754486}
+  - {fileID: 2049515880}

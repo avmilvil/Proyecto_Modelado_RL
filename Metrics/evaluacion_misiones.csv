@@ -1,0 +1,16 @@
+prueba_id,medicamento,consulta,exito,motivo_fin,duracion_seg,colisiones
+1,Paracetamol,Consulta 1,0,Timeout,120.00,41
+2,Ibuprofeno,Consulta 1,1,Llegada a base,77.59,11
+3,Aspirina,Consulta 2,0,Timeout,120.00,53
+4,Paracetamol,Consulta 1,1,Llegada a base,86.92,4
+5,Aspirina,Consulta 1,1,Llegada a base,61.11,9
+6,Ibuprofeno,Consulta 1,1,Llegada a base,43.14,3
+7,Aspirina,Consulta 2,0,Timeout,120.00,89
+8,Paracetamol,Consulta 1,1,Llegada a base,90.10,18
+9,Paracetamol,Consulta 1,0,Timeout,120.00,44
+10,Ibuprofeno,Consulta 2,1,Llegada a base,85.12,22
+11,Aspirina,Consulta 1,1,Llegada a base,59.17,8
+12,Ibuprofeno,Consulta 1,1,Llegada a base,61.08,11
+13,Aspirina,Consulta 1,1,Llegada a base,44.90,5
+14,Paracetamol,Consulta 1,1,Llegada a base,48.98,1
+15,Aspirina,Consulta 1,1,Llegada a base,62.42,5

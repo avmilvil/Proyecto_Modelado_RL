@@ -20,6 +20,7 @@ public class RobotAgent : Agent
     [SerializeField] private bool movementPaused = true;
 
     public event Action OnMissionTargetReached;
+    public event Action OnObstacleCollision;
 
     private Rigidbody rb;
     private Vector3 initialPosition;
@@ -216,6 +217,7 @@ public class RobotAgent : Agent
             {
                 lastCollisionTime = Time.time;
                 AddReward(-2.0f);
+                OnObstacleCollision?.Invoke();
             }
 
             if (missionMode)
