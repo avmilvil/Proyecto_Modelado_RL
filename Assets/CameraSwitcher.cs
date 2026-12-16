@@ -6,7 +6,7 @@ public class CameraSwitcher : MonoBehaviour
     [SerializeField] private Camera mainCamera;
     [SerializeField] private Camera robotCamera;
 
-    [Header("Cámara inicial (1 = Main, 2 = Robot)")]
+    [Header("Cámara inicial (Q = Main, E = Robot)")]
     [SerializeField] private bool startWithMainCamera = true;
 
     private void Start()
